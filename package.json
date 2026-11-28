@@ -1,0 +1,38 @@
+{
+  "name": "ayomi",
+  "version": "1.2.3",
+  "private": true,
+  "homepage": "https://nekosia.cat/discord/ayomi",
+  "bugs": {
+    "url": "https://github.com/Nekosia-API/Anime-Ayomi-Bot/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nekosia-API/Anime-Ayomi-Bot.git"
+  },
+  "license": "MIT",
+  "author": "Nekosia <support@nekosia.cat> (https://nekosia.cat)",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "m": "ncu -u && npm install && npm update",
+    "pull": "git pull origin main && git submodule update --init",
+    "spam:leave": "node tools/guildReport.js --leave-spam",
+    "spam:report": "node tools/guildReport.js",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "update": "npm run pull && npm ci --omit=dev && pm2 restart ayomi"
+  },
+  "overrides": {
+    "undici": "6"
+  },
+  "dependencies": {
+    "@discordjs/rest": "^2.6.3",
+    "discord.js": "^14.28.1",
+    "nekosia.js": "^0.2.10"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "discord-api-types": "^0.38.60",
+    "globals": "^17.14.0"
+  }
+}
