@@ -29,24 +29,26 @@ module.exports = async (inter, category) => {
 	// Fetch
 	try {
 		const data = await NekosiaAPI.fetchCategoryImages(category, { session: 'id', id: userId, count });
-		if (!data || (count > 1 && !data.images?.length)) {
-			console.warn(`FhImgs » Empty response for category '${category}'; User: ${userId}; Count: ${count}; Data:`, data);
-			return inter.reply({ content: '❌  No images found for this category. Please try again later.', flags: MessageFlags.Ephemeral });
+		// nekosia.js resolves API errors (4xx and 5xx) as regular objects with `success: false`
+		if (!data?.success) {
+			console.warn(`FhImgs » No images in the response for category '${category}'; User: ${userId}; Count: ${count}; Data:`, data);
+			return await inter.reply({ content: '❌  No images found for this category. Please try again later.', flags: MessageFlags.Ephemeral });
 		}
 
 		const compressed = inter.options.getBoolean('compressed') ?? false;
-		const images = count === 1 ? [data] : data.images;
+		// A single match is returned without the `images` array, even when more images were requested
+		const images = data.images ?? [data];
 
 		const embeds = images.map(({ image, colors, source, attribution }) => {
 			const embed = new EmbedBuilder()
 				.setImage(image[compressed ? 'compressed' : 'original'].url)
 				.setColor(colors.main);
-			if (count > 1) embed.setFooter({ text: attribution.copyright || source.url, iconURL: 'https://nekosia.cat/favicon.png' });
+			if (images.length > 1) embed.setFooter({ text: attribution.copyright || source.url, iconURL: 'https://nekosia.cat/favicon.png' });
 			return embed;
 		});
 
-		inter.reply({
-			content: count === 1
+		await inter.reply({
+			content: images.length === 1
 				? `https://nekosia.cat/booru/tags/${images[0].category}/${images[0].id}`
 				: null,
 			embeds,
